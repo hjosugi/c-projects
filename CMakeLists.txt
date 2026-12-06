@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.25)
+project(c_projects LANGUAGES C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(OpenMP REQUIRED COMPONENTS C)
+add_executable(hello examples/hello.c)
+add_executable(parallel_sum examples/parallel_sum.c)
+target_link_libraries(parallel_sum PRIVATE OpenMP::OpenMP_C)
+add_executable(lost_update examples/lost_update.c)
+target_link_libraries(lost_update PRIVATE OpenMP::OpenMP_C)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_test(NAME hello COMMAND hello)
+  set_tests_properties(hello PROPERTIES PASS_REGULAR_EXPRESSION "Hello, C!")
+  foreach(threads IN ITEMS 1 4)
+    add_test(NAME parallel_sum_${threads} COMMAND parallel_sum)
+    set_tests_properties(parallel_sum_${threads} PROPERTIES
+      ENVIRONMENT "OMP_NUM_THREADS=${threads};OMP_DYNAMIC=FALSE")
+  endforeach()
+  add_test(NAME lost_update COMMAND lost_update)
+  set_tests_properties(lost_update PROPERTIES SKIP_RETURN_CODE 77)
+endif()

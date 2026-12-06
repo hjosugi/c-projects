@@ -1,0 +1,65 @@
+{
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}" },
+  "problemMatcher": {
+    "owner": "c-compiler",
+    "fileLocation": "absolute",
+    "pattern": {
+      "regexp": "^(.+?):(\\d+):(\\d+): (?:fatal )?(warning|error|note): (.*)$",
+      "file": 1,
+      "line": 2,
+      "column": 3,
+      "severity": 4,
+      "message": 5
+    }
+  },
+  "tasks": [
+    {
+      "label": "CMake: configure (debug)",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--preset", "debug"],
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: build (debug)",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--build", "--preset", "debug"],
+      "dependsOn": "CMake: configure (debug)",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "CTest: test (debug)",
+      "type": "process",
+      "command": "ctest",
+      "args": ["--preset", "debug"],
+      "dependsOn": "CMake: build (debug)",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "C: run sample",
+      "type": "process",
+      "command": "${workspaceFolder}/build/debug/${input:sample}",
+      "dependsOn": "CMake: build (debug)",
+      "options": { "env": { "OMP_NUM_THREADS": "4" } },
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: build and test (release)",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--workflow", "--preset", "release"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "sample",
+      "type": "pickString",
+      "description": "実行する C サンプル",
+      "options": ["hello", "lost_update", "parallel_sum"],
+      "default": "hello"
+    }
+  ]
+}

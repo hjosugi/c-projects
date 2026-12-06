@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "hello",
+      "type": "lldb-dap",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/hello",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build (debug)"
+    },
+    {
+      "name": "lost_update",
+      "type": "lldb-dap",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/lost_update",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build (debug)"
+    },
+    {
+      "name": "parallel_sum",
+      "type": "lldb-dap",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/parallel_sum",
+      "cwd": "${workspaceFolder}",
+      "env": { "OMP_NUM_THREADS": "4" },
+      "preLaunchTask": "CMake: build (debug)"
+    }
+  ]
+}
